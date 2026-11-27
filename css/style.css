@@ -572,6 +572,25 @@ textarea#prompt:focus { outline: none; border-color: var(--violet); }
 body.rgb-breathe .foot::before { animation: rgbBreathe var(--rgb-speed, 6s) ease-in-out infinite; }
 body.no-rgb .foot::before { display: none; }
 
+/* ---------- footer links: GitHub + every Vercel door ---------- */
+.foot-links {
+  display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center;
+  margin: 14px auto 0; max-width: 900px;
+}
+.foot-links-label {
+  font-family: var(--mono); font-size: 11px; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--dim); margin-right: 4px;
+}
+.foot-links a {
+  color: var(--text); text-decoration: none; font-family: var(--mono); font-size: 12px;
+  border: 1px solid var(--line); border-radius: 999px; padding: 6px 13px;
+  background: transparent; white-space: nowrap;
+  transition: color .2s ease, border-color .2s ease, transform .15s ease;
+}
+.foot-links a:hover { border-color: var(--violet); color: var(--violet); transform: translateY(-1px); }
+.foot-links a:active { transform: scale(.96); }
+.foot-links a:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+
 /* ---------- mobile sticky generate bar (phone-only) ---------- */
 .mobile-bar { display: none; }
 

@@ -32,6 +32,14 @@ sheet PNG plus an atlas manifest JSON your game can read directly.
 - **The master Animations default flips to ON.** A first-time visitor now gets the full alive site — entrance pops, the drifting aura, the marquee, the breathing logo — instead of a static page with the life switched off. The pre-paint script only adds the off state when a preference has actually been saved.
 - **What does not change:** a saved OFF choice in Customize still wins on every later visit, and a system-level `prefers-reduced-motion` setting still settles every animation and transition, exactly as before.
 
+## Latest — footer links to GitHub and every Vercel door
+
+The current release stays v8.18; this change rides on top of it.
+
+- **The footer now links out.** A "More from m4ster" row in the footer carries the GitHub profile plus every live Vercel door — Portfolio, Portfolio (HG), 5IN1, GAMEingo (and its legacy door), Tracker, FrameLab, STREET-TURF, BLACKOUT, Breakout, Contra, Contra NES, DASHER, DeepDriveFLUSH, DeepGearFLUSH, LyricViz, PlayBridge, PUMMEL1-1, Road Fighter and Summit Day — 21 links in total, each opening in a new tab.
+- **Nothing guessed.** Every door URL was taken from the live portfolio door's own bytes and checked live (HTTP 200) before it was linked.
+- **Styled to the site.** The links are pills in the site's own mono type and theme accent, with the same hover lift and press feedback as the other footer controls, and they wrap cleanly on phone widths with no horizontal overflow.
+
 ## v8.17 — Polish pass: smoother 3D toolbar, leaner motion, dead code out
 
 - **Motion:** the 3D studio's toolbar and mode buttons now ease their hover and active states and take the same press feedback as the rest of the app (they snapped before); the marquee track gets a compositor hint for its constant slide.
