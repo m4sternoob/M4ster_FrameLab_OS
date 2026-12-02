@@ -13053,6 +13053,23 @@ document.addEventListener("DOMContentLoaded", function () {
       }
       if(it.bottom>prevBottom)prevBottom=it.bottom;
     }
+    /* The footer is not a frame, so the stack never moves it: it sits in
+       flow right after the last frame's FLOW box, while the equalizer has
+       pushed the frames' visual boxes down. Nudge its top margin so it
+       lands exactly G below the last frame's visual bottom — two-way,
+       like the frames, so a later reflow that shortens the stack pulls
+       it back up instead of leaving a hole. */
+    var foot=document.querySelector('footer.foot');
+    if(foot){
+      var fr=foot.getBoundingClientRect();
+      var footTop=fr.top+(window.scrollY||0);
+      var needF=prevBottom+G-footTop;
+      if(needF>0.5||needF<-2){
+        var curM=parseFloat(getComputedStyle(foot).marginTop)||0;
+        var newM=Math.max(0,curM+needF);
+        if(Math.abs(newM-curM)>0.5)foot.style.marginTop=Math.round(newM)+'px';
+      }
+    }
     requestAnimationFrame(function(){saved.forEach(function(s){s[0].style.transition=s[1];});});
   }
   function equalizeSoon(ms){clearTimeout(eqT);eqT=setTimeout(equalize,ms||500);}

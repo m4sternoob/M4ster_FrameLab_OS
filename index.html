@@ -914,6 +914,52 @@
     <button id="assetsDlSel" class="assets-upload" type="button">&#11015; Download selected</button>
     <button id="assetsClearSel" class="assets-fbtn" type="button">Clear</button>
   </div>
+  <div class="assets-showcase" id="assetsShowcase">
+    <h3>Tools &amp; Open-Source Reviews</h3>
+    <p class="assets-showcase-sub">Maya at basic level, plus the open-source engine and library pull requests I reviewed — Godot, SFML, MonoGame, Dear ImGui — every fix verified against the source before I commented.</p>
+    <div class="assets-showcase-grid">
+      <div class="showcase-card">
+        <span class="showcase-tag">Maya · Basic</span>
+        <strong>Autodesk Maya</strong>
+        <p>3D modelling &amp; animation — basic level.</p>
+      </div>
+      <a class="showcase-card" href="https://github.com/godotengine/godot/pull/124221" target="_blank" rel="noopener">
+        <span class="showcase-tag">Godot #124221</span>
+        <strong>Fix Skeleton3D bone pose description</strong>
+        <p>Verified in source, approved by two maintainers.</p>
+      </a>
+      <a class="showcase-card" href="https://github.com/SFML/SFML/pull/3751" target="_blank" rel="noopener">
+        <span class="showcase-tag">SFML #3751</span>
+        <strong>Fix text bounds after line alignment</strong>
+        <p>Verified in source.</p>
+      </a>
+      <a class="showcase-card" href="https://github.com/SFML/SFML/pull/2380" target="_blank" rel="noopener">
+        <span class="showcase-tag">SFML #2380</span>
+        <strong>Switched to generic endian swap</strong>
+        <p>Packet review — verified in source.</p>
+      </a>
+      <a class="showcase-card" href="https://github.com/SFML/SFML/pull/3729" target="_blank" rel="noopener">
+        <span class="showcase-tag">SFML #3729</span>
+        <strong>Fix Win32 mouse capture release</strong>
+        <p>Verified in source.</p>
+      </a>
+      <a class="showcase-card" href="https://github.com/MonoGame/MonoGame/pull/9499" target="_blank" rel="noopener">
+        <span class="showcase-tag">MonoGame #9499</span>
+        <strong>Dispose race</strong>
+        <p>Races the playback thread.</p>
+      </a>
+      <a class="showcase-card" href="https://github.com/MonoGame/MonoGame/pull/9568" target="_blank" rel="noopener">
+        <span class="showcase-tag">MonoGame #9568</span>
+        <strong>DX12 trigger bitmask</strong>
+        <p>Both review points shipped by the author.</p>
+      </a>
+      <a class="showcase-card" href="https://github.com/ocornut/imgui/pull/9566" target="_blank" rel="noopener">
+        <span class="showcase-tag">Dear ImGui #9566</span>
+        <strong>SDL3 pinch events</strong>
+        <p>Verified in source, flagged a divide-by-zero.</p>
+      </a>
+    </div>
+  </div>
 </section>
 
 <!-- phone-only sticky generate bar: thumb-reachable, always visible -->

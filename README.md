@@ -27,6 +27,11 @@ sheet PNG plus an atlas manifest JSON your game can read directly.
 
 ![Text to 3D — words straight to a mesh](assets/framelab-3d-mesh.gif)
 
+## v8.21 — Maya (Basic) and open-source reviews in My Assets
+
+- **My Assets gains a Tools & Open-Source Reviews block.** Maya at basic level, plus the seven open-source pull requests reviewed — Godot #124221, SFML #3751, #2380 and #3729, MonoGame #9499 and #9568, Dear ImGui #9566 — each linking to the real PR, with the same wording as the portfolio's Open Source section. Flax has no verified posted review, so no Flax card was invented. The block sits below the session library, so the filters and the studio strip only ever see generated assets.
+- **The footer no longer sits on the last section.** The live equalizer stacks the frames but never moved the footer, which sits in flow after the last frame's flow box — on a fresh load it could cover the bottom of My Assets (the new block made it obvious). The equalizer now nudges the footer's top margin so it lands exactly one gap below the last frame's visual bottom, both ways.
+
 ## v8.20 — Text to 3D builds in High Detail, adjustable rail, Assets at the bottom, Maya in the Bridge
 
 - **Text to 3D is High Detail now.** A text run used to land on Stable Fast 3D's quick rough shape, because the mesh step ran whatever quality tier the lab happened to be on (Standard by default). The image-first fallback now switches the tier to HD before it builds, so AUTO leads with TRELLIS.2 at full settings (1536 res, 25 steps, 500k faces, 4K textures) — about a minute instead of six seconds, and a detailed mesh instead of a melted one. The tier stays HD afterwards, shown in the lab's own quality seg. Direct text-to-3D is still switched off at the provider (re-probed 2026-12-01: Hunyuan3D-2 Mini Turbo answers "Text to 3D is disable"), so the image-first route remains the working path — the panel copy says so plainly.
