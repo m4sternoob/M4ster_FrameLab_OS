@@ -1201,6 +1201,66 @@ function renderAssets() {
     }
   }
   assetsSyncFoot();
+  renderStudioAssets();
+}
+/* v8.20: the studio's bottom section — the same generations as My
+ * Assets, as a compact strip under the viewer. A mesh card loads
+ * straight into the viewer; an image card becomes the mesh source
+ * right here, so the library is usable without leaving the studio. */
+function renderStudioAssets() {
+  const strip = document.getElementById("m3AssetsStrip");
+  const sub = document.getElementById("m3AssetsSub");
+  if (!strip) return;
+  const items = assetsItems().slice(0, 12);
+  if (sub) sub.textContent = items.length
+    ? assetsItems().length + " asset" + (assetsItems().length > 1 ? "s" : "") + " — newest first, tap one to load it."
+    : "Nothing here yet — generate a sprite or a mesh and it shows up here.";
+  strip.innerHTML = "";
+  items.forEach((it) => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "m3-asset";
+    card.setAttribute("role", "listitem");
+    if (it.kind === "model" && it.thumb) {
+      const img = document.createElement("img");
+      img.alt = it.name;
+      img.src = it.thumb;
+      card.appendChild(img);
+    } else if (it.kind === "model") {
+      const cube = document.createElement("div");
+      cube.className = "m3-asset-cube";
+      cube.textContent = "▣";
+      card.appendChild(cube);
+    } else {
+      const img = document.createElement("img");
+      img.alt = it.name;
+      try { img.src = it.canvas.toDataURL("image/png"); } catch (e) { /* tainted canvas — no thumb */ }
+      card.appendChild(img);
+    }
+    const nm = document.createElement("span");
+    nm.textContent = it.name;
+    const tag = document.createElement("em");
+    tag.textContent = it.kind === "model" ? "Model" : it.kind === "animation" ? "Animation · " + it.frames + "f" : "Image";
+    card.appendChild(nm);
+    card.appendChild(tag);
+    card.addEventListener("click", () => {
+      if (it.kind === "model") {
+        if (window.M3_LOAD_GLB && it.url) window.M3_LOAD_GLB(it.url, it.name);
+        else { const f = document.getElementById("flip3d"); if (f) f.click(); }
+        return;
+      }
+      if (window.M3_SET_SOURCE && it.canvas) {
+        const tab = document.getElementById("m3TabImage");
+        if (tab) tab.click();
+        it.canvas.toBlob((blob) => {
+          if (blob) window.M3_SET_SOURCE(new File([blob], (it.name || "sprite") + ".png", { type: "image/png" }));
+        }, "image/png");
+        const st = document.getElementById("m3Stage");
+        if (st) st.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+    strip.appendChild(card);
+  });
 }
 function assetsSyncFoot() {
   const foot = document.getElementById("assetsFoot");
@@ -1232,6 +1292,12 @@ function wireAssets() {
     const f = document.getElementById("flip2d");
     if (f) f.click();
     const target = document.getElementById("tool");
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  /* v8.20: the studio strip's "See all" jumps to the full library */
+  const stripAllBtn = document.getElementById("m3AssetsAll");
+  if (stripAllBtn) stripAllBtn.addEventListener("click", () => {
+    const target = document.getElementById("labAssets");
     if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
   });
   const batch = document.getElementById("assetsBatch");
@@ -2718,6 +2784,21 @@ Blender
 2. Geometry, materials and textures come across intact — the cleanest
    place to clean up, retopologise or re-export to anything else
    (FBX for older engines, for example).
+
+Maya
+----
+Maya has no built-in glTF import, so the GLB takes one hop:
+1. Easiest: install the free Autodesk maya-glTF plugin, then File >
+   Import and pick the .glb — geometry and PBR materials come across.
+2. No plugin: open the GLB in Blender, File > Export > FBX, then
+   import that FBX in Maya. Re-link any texture that arrives flat in
+   the Hypershade — the FBX carries geometry first, materials second.
+
+3ds Max (2023 or newer)
+-----------------------
+1. File > Import, pick the .glb — Max 2023+ reads glTF natively.
+2. Materials arrive as Physical materials with the PBR maps attached.
+Older Max: open the GLB in Blender and export FBX first.
 
 Scale and orientation
 ---------------------
@@ -10412,6 +10493,10 @@ function applyDim(dim) {
   if (f2) f2.classList.toggle("active", !is3d);
   if (f3) f3.classList.toggle("active", is3d);
   try { localStorage.setItem("m4ster.dim", is3d ? "3d" : "2d"); } catch (e) {}
+  /* v8.20: the flip hides/shows whole frames — re-stack the page
+   * promptly so the panels below the studio sit tight, with no void
+   * left where the hidden tool used to be. */
+  if (window.MML_EQUALIZE) window.MML_EQUALIZE(150);
 }
 function wireFlip() {
   const f2 = document.getElementById("flip2d"), f3 = document.getElementById("flip3d");
@@ -10858,6 +10943,69 @@ function wire3DLab() {
   const objSize = document.getElementById("m3ObjSize");
   const resultNote = document.getElementById("m3ResultNote");
   let file = null, running = false, objUrls = [];
+
+  /* v8.20: the left rail is adjustable — drag its right edge to widen
+   * or narrow the panel (280–560px), double-click to reset to 340px.
+   * The width rides a --m3-rail-w property on .m3-studio and is
+   * remembered in localStorage ("m4ster.m3railw"). Arrow keys on the
+   * focused grip nudge it 20px. Hidden on phones, where the rail
+   * stacks above the stage and there is no edge to drag. */
+  const railResize = document.getElementById("m3RailResize");
+  const studio = document.querySelector(".m3-studio");
+  const railEl = document.querySelector(".m3-rail");
+  if (railResize && studio && railEl) {
+    const RAIL_W_MIN = 280, RAIL_W_MAX = 560, RAIL_W_DEF = 340;
+    const clampW = (w) => Math.min(RAIL_W_MAX, Math.max(RAIL_W_MIN, Math.round(w)));
+    const applyW = (w, save) => {
+      const v = clampW(w);
+      studio.style.setProperty("--m3-rail-w", v + "px");
+      if (save) { try { localStorage.setItem("m4ster.m3railw", String(v)); } catch (e) {} }
+    };
+    try {
+      const saved = parseInt(localStorage.getItem("m4ster.m3railw") || "", 10);
+      if (saved) applyW(saved, false);
+    } catch (e) {}
+    railResize.addEventListener("dblclick", () => {
+      applyW(RAIL_W_DEF, false);
+      try { localStorage.removeItem("m4ster.m3railw"); } catch (e) {}
+    });
+    railResize.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      const cur = parseInt(getComputedStyle(studio).getPropertyValue("--m3-rail-w"), 10) || RAIL_W_DEF;
+      applyW(cur + (e.key === "ArrowRight" ? 20 : -20), true);
+    });
+    railResize.addEventListener("pointerdown", (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const startX = e.clientX;
+      /* offsetWidth is LAYOUT width — getBoundingClientRect is scaled
+       * by the MML frame transform (1.15x on this page), so a rect read
+       * would make every drag 1.15x too fast and save a scaled number.
+       * Pointer movement is visual px, so divide it by that same scale. */
+      const startW = railEl.offsetWidth;
+      const scale = (railEl.getBoundingClientRect().width / (startW || 1)) || 1;
+      let curW = startW, moved = false;
+      railResize.classList.add("dragging");
+      try { railResize.setPointerCapture(e.pointerId); } catch (err) {}
+      const move = (ev) => { moved = true; curW = clampW(startW + (ev.clientX - startX) / scale); applyW(curW, false); };
+      const up = () => {
+        railResize.classList.remove("dragging");
+        railResize.removeEventListener("pointermove", move);
+        railResize.removeEventListener("pointerup", up);
+        railResize.removeEventListener("pointercancel", up);
+        /* a plain click saves nothing — without this, the second click
+         * of a double-click would re-save the old width AFTER the
+         * dblclick handler already cleared it, and the reset would
+         * silently lose. */
+        if (moved) applyW(curW, true);
+      };
+      railResize.addEventListener("pointermove", move);
+      railResize.addEventListener("pointerup", up);
+      railResize.addEventListener("pointercancel", up);
+    });
+  }
 
   const fmtSize = (n) => n >= 1048576 ? (n / 1048576).toFixed(2) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
   const shortErr = (e) => humanErr(e);
@@ -12545,7 +12693,13 @@ document.addEventListener("DOMContentLoaded", function () {
       const thumb = $("m3ChainThumb");
       if (thumb) { thumb.src = cv.toDataURL("image/png"); thumb.hidden = false; }
       t3dStep(3);
-      t3dStatus("Step 3 of 3 — drawn right here in the studio. Building your mesh…");
+      /* text builds are High Detail: the mesh step runs the HD tier, so
+       * AUTO leads with TRELLIS.2 (textured, highest detail, about a
+       * minute) instead of Stable Fast 3D's quick rough shape. The tier
+       * stays HD in the lab afterwards — the seg shows it, tap another
+       * tier to change it back. */
+      if (window.M3_SET_TIER) window.M3_SET_TIER("hd");
+      t3dStatus("Step 3 of 3 — drawn right here in the studio. Building your mesh in High Detail — TRELLIS.2 leads, about a minute…");
       if (window.M3_SET_SOURCE) window.M3_SET_SOURCE(new File([blob], "text-to-3d.png", { type: "image/png" }));
       setTimeout(() => { const go = $("m3Go"); if (go && !go.disabled) go.click(); }, 600);
     } catch (e) {
@@ -13300,6 +13454,10 @@ document.addEventListener("DOMContentLoaded", function () {
   window.addEventListener('resize',function(){clampFab();});
   window.addEventListener('resize',function(){clampToViewport();equalizeSoon(350);});
   window.addEventListener('load',function(){equalizeSoon(400);});
+  /* v8.20: the 2D/3D flip changes which frames are visible, so the flip
+   * re-stacks the page promptly instead of waiting for the resize
+   * observer to notice the height change. */
+  window.MML_EQUALIZE = equalizeSoon;
   function syncFab(){
     var f=document.getElementById('mmlFab');if(!f)return;
     f.textContent=editing?'✕':'✎';

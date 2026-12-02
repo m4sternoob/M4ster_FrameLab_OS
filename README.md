@@ -27,6 +27,13 @@ sheet PNG plus an atlas manifest JSON your game can read directly.
 
 ![Text to 3D — words straight to a mesh](assets/framelab-3d-mesh.gif)
 
+## v8.20 — Text to 3D builds in High Detail, adjustable rail, Assets at the bottom, Maya in the Bridge
+
+- **Text to 3D is High Detail now.** A text run used to land on Stable Fast 3D's quick rough shape, because the mesh step ran whatever quality tier the lab happened to be on (Standard by default). The image-first fallback now switches the tier to HD before it builds, so AUTO leads with TRELLIS.2 at full settings (1536 res, 25 steps, 500k faces, 4K textures) — about a minute instead of six seconds, and a detailed mesh instead of a melted one. The tier stays HD afterwards, shown in the lab's own quality seg. Direct text-to-3D is still switched off at the provider (re-probed 2026-12-01: Hunyuan3D-2 Mini Turbo answers "Text to 3D is disable"), so the image-first route remains the working path — the panel copy says so plainly.
+- **The left panel is adjustable.** A drag grip sits between the control rail and the viewer: drag it to widen or narrow the panel (280–560px), double-click to reset to 340px, arrow keys nudge it 20px when focused. The width is remembered in the browser. Hidden on phones, where the rail stacks above the viewer.
+- **My Assets is the studio's bottom section.** A strip of the newest generations now sits under the viewer itself: tap a mesh to load it in the viewer, tap an image to build from it. The full library is still below, one "See all" tap away. The flip also re-stacks the page, so the panels below the studio sit tight with no void.
+- **Maya joins the Engine Bridge.** The Bridge list already had Maya in the code, but on a phone the six rows ran taller than the stage and the stage clips overflow — Maya sat below the cut and could not be reached. The list now scrolls inside the popup, and the import guide gains Maya and 3ds Max sections to match the popup.
+
 ## v8.18 — Animations on by default
 
 - **The master Animations default flips to ON.** A first-time visitor now gets the full alive site — entrance pops, the drifting aura, the marquee, the breathing logo — instead of a static page with the life switched off. The pre-paint script only adds the off state when a preference has actually been saved.

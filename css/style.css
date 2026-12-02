@@ -2360,10 +2360,18 @@ body.dim-3d .fresh-lab { display: none; }
  * like the reference. Free-forever: no credits, no crowns, no paywall. */
 #lab3d { padding: 26px 18px 10px; }
 .m3-studio {
-  display: grid; grid-template-columns: 340px 1fr; gap: 14px;
+  display: grid; grid-template-columns: var(--m3-rail-w, 340px) 10px 1fr; gap: 14px;
   max-width: 1960px; margin: 0 auto; align-items: stretch;
   color: #eceef2; font-size: 14px;
 }
+/* v8.20: the rail is adjustable — the grip between rail and stage drags
+ * the panel wider or narrower (280–560px, remembered per browser).
+ * Hidden on phones, where the rail stacks above the stage. */
+.m3-rail-resize { cursor: ew-resize; border-radius: 6px; position: relative; touch-action: none; }
+.m3-rail-resize::after { content: ""; position: absolute; left: 4px; top: 50%; transform: translateY(-50%); width: 2px; height: 48px; border-radius: 2px; background: #3a3c44; }
+.m3-rail-resize:hover::after, .m3-rail-resize:focus-visible::after, .m3-rail-resize.dragging::after { background: var(--violet-soft); }
+.m3-rail-resize:focus-visible { outline: 2px solid var(--violet); outline-offset: 1px; }
+@media (max-width: 899px) { .m3-rail-resize { display: none; } }
 .m3-rail, .m3-stage {
   background: linear-gradient(180deg, #1b1c21, #141519);
   border: 1px solid #26272e; border-radius: 22px;
@@ -2699,6 +2707,29 @@ body.dim-3d .fresh-lab { display: none; }
 .m3-exppop input[type="text"]{background:#17171f;border:1px solid rgba(255,255,255,.16);border-radius:8px;color:#eeeeee;padding:6px 9px;font-size:13px;width:150px}
 .m3-exp-go{margin-top:10px;width:100%;background:linear-gradient(180deg, var(--violet-soft), var(--violet) 55%, var(--violet-deep));color:var(--on-accent);border:none;border-radius:10px;padding:10px;font-weight:700;cursor:pointer;font-size:14px;box-shadow:0 6px 18px color-mix(in srgb, var(--violet) 25%, transparent),inset 0 1px 0 rgba(255,255,255,.5)}
 .m3-bridgepop{width:350px;max-width:94vw}
+/* v8.20: the engine list scrolls inside the popup — on a phone the six
+ * rows are taller than the stage, and the stage clips overflow, so the
+ * last row (Maya) was unreachable. The list scrolls; the head, the
+ * note and the guide button stay put. */
+.m3-bridge-list{max-height:min(56vh,460px);overflow-y:auto}
+@media (max-width: 899px){.m3-bridge-list{max-height:min(44vh,320px)}}
+
+/* v8.20: My Assets as the studio's bottom section — the strip under the
+ * viewer shows the newest generations as tap-to-load cards, so the
+ * library is right where the mesh is built. */
+.m3-assets { border-top: 1px solid #232429; padding: 12px 14px 14px; }
+.m3-assets-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.m3-assets-head strong { color: #f2f4f7; font-size: 14px; }
+.m3-assets-sub { color: #8a8f9a; font-size: 12px; flex: 1; min-width: 140px; }
+.m3-assets-all { border: 0; background: none; color: var(--violet-soft); font: 600 12.5px/1 inherit; cursor: pointer; white-space: nowrap; }
+.m3-assets-all:hover { text-decoration: underline; }
+.m3-assets-strip { display: flex; gap: 10px; overflow-x: auto; padding: 10px 2px 4px; }
+.m3-asset { flex: 0 0 104px; border: 1px solid #26272e; border-radius: 12px; background: #101116; overflow: hidden; cursor: pointer; text-align: left; padding: 0; color: #eceef2; font: inherit; }
+.m3-asset:hover, .m3-asset:focus-visible { border-color: var(--violet); outline: none; }
+.m3-asset img { display: block; width: 100%; height: 72px; object-fit: cover; background: #17181c; }
+.m3-asset-cube { display: flex; align-items: center; justify-content: center; height: 72px; font-size: 26px; color: #8a8f9a; background: #17181c; }
+.m3-asset span { display: block; padding: 6px 8px 0; font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m3-asset em { display: block; padding: 1px 8px 7px; font-size: 10.5px; font-style: normal; color: #8a8f9a; }
 .m3-bridge-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07)}
 .m3-bridge-row strong{flex:0 0 84px;font-size:13px;color:#f0f0f4}
 .m3-bridge-row span{flex:1;font-size:11.5px;color:#a9a9b5;line-height:1.35}

@@ -518,7 +518,7 @@
 
       <div class="m3-chainbox">
         <strong>Text to 3D</strong>
-        <p>Describe it — your words go straight to Hunyuan3D-2, a text-to-3D model, and the mesh builds right here. Direct meshes are shape-only (untextured, ready for your own materials); if the direct route is unavailable, the studio draws an image from your words and builds from that instead.</p>
+        <p>Describe it — your words go straight to Hunyuan3D-2, a text-to-3D model, and the mesh builds right here. Direct meshes are shape-only (untextured, ready for your own materials); if the direct route is unavailable, the studio draws an image from your words and builds from that instead. Text builds run in High Detail — TRELLIS.2 leads, about a minute — so the mesh comes out detailed, not a quick rough shape.</p>
         <div class="m3-tsteps" id="m3TSteps"><span data-s="1" class="on">1 · Describe</span><span data-s="2">2 · Build mesh</span></div>
         <div class="m3-chain-row"><input type="text" id="m3ChainInput" placeholder="e.g. a tiny robot knight" aria-label="Describe a 3D model"><button type="button" id="m3ChainBtn">Generate 3D model</button></div>
         <img id="m3ChainThumb" class="m3-chain-thumb" alt="The image drawn for your model" hidden>
@@ -615,6 +615,9 @@
       <button id="m3TryAuto" class="btn-ghost" type="button" hidden>Try AUTO (all providers)</button>
       <button id="m3RetryStd" class="btn-ghost" type="button" hidden>Retry in Standard</button>
     </aside>
+
+    <!-- drag to resize the left panel (280–560px, double-click resets) -->
+    <div class="m3-rail-resize" id="m3RailResize" role="separator" aria-orientation="vertical" aria-label="Resize the left panel" tabindex="0" title="Drag to resize the panel — double-click to reset"></div>
 
     <!-- ===== stage: Meshy viewer layout ===== -->
     <div class="m3-stage" id="m3Stage">
@@ -731,7 +734,7 @@
           <div class="m3-dock">
             <button type="button" class="m3-dock-btn" id="m3DockAnimate" title="Animate — motion presets">&#127939; Animate</button>
             <button type="button" class="m3-dock-btn" id="m3DockPrint" title="Print — post-processing">&#128424; Print</button>
-            <button type="button" class="m3-dock-btn" id="m3BridgeBtn" title="Engine Bridge — Unity, Unreal, Godot, Blender">&#127753; Engines</button>
+            <button type="button" class="m3-dock-btn" id="m3BridgeBtn" title="Engine Bridge — Unity, Unreal, Godot, Blender, 3ds Max, Maya">&#127753; Engines</button>
           </div>
         </div>
 
@@ -739,6 +742,19 @@
           <button type="button" class="m3-reuse-btn" id="m3ReuseBtn">&#8617; Reuse settings</button>
           <p class="lab3d-note" id="m3ResultNote"></p>
         </div>
+      </div>
+
+      <!-- v8.20: My Assets as the studio's bottom section — the newest
+           generations sit under the viewer as tap-to-load cards, so the
+           library is right where the mesh is built. The full library
+           still lives in the My Assets section below the studio. -->
+      <div class="m3-assets" id="m3Assets">
+        <div class="m3-assets-head">
+          <strong>My Assets</strong>
+          <span class="m3-assets-sub" id="m3AssetsSub">Nothing here yet — generate a sprite or a mesh and it shows up here.</span>
+          <button type="button" class="m3-assets-all" id="m3AssetsAll">See all ↓</button>
+        </div>
+        <div class="m3-assets-strip" id="m3AssetsStrip" role="list"></div>
       </div>
     </div>
   </div>
