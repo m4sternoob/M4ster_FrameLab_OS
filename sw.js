@@ -14,7 +14,7 @@
  * - On a network failure, page navigations fall back to the cached app
  *   shell; every other request fails loudly instead of being answered
  *   with HTML it never asked for. */
-var CACHE = "framelab-v6";
+var CACHE = "framelab-v7";
 var ASSETS = [
   "/", "/index.html",
   "/css/style.css", "/js/app.js",
@@ -25,7 +25,13 @@ var ASSETS = [
 var CACHE_MAX_BYTES = 6 * 1024 * 1024;
 var CACHE_SKIP_EXT = [".onnx", ".glb", ".wasm"];
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
+  /* Cache assets one by one: addAll rejects the whole install when
+     a single asset 404s, leaving the door with no worker at all. */
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return Promise.all(ASSETS.map(function (asset) {
+      return c.add(asset).catch(function () { /* optional asset */ });
+    }));
+  }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
@@ -40,7 +46,9 @@ self.addEventListener("fetch", function (e) {
   e.respondWith(fetch(e.request).then(function (res) {
     if (res.status === 200 && cacheable(url, res)) {
       var copy = res.clone();
-      caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+      /* A quota-full cache rejects the put; that must never surface
+         as an unhandled rejection or fail the page load. */
+      caches.open(CACHE).then(function (c) { return c.put(e.request, copy); }).catch(function () {});
     }
     return res;
   }).catch(function (err) {
