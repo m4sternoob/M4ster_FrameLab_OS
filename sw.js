@@ -15,12 +15,15 @@
  *   shell; every other request fails loudly instead of being answered
  *   with HTML it never asked for. */
 var CACHE = "framelab-v7";
+/* Relative to the worker's own folder, so the same build also
+   works served from a subpath (a fork's project page), where
+   root-absolute paths would cache some other app's shell. */
 var ASSETS = [
-  "/", "/index.html",
-  "/css/style.css", "/js/app.js",
-  "/manifest.json",
-  "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png", "/icons/apple-touch-icon.png",
-  "/logo-mf.svg"
+  "./", "./index.html",
+  "./css/style.css", "./js/app.js",
+  "./manifest.json",
+  "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png",
+  "./logo-mf.svg"
 ];
 var CACHE_MAX_BYTES = 6 * 1024 * 1024;
 var CACHE_SKIP_EXT = [".onnx", ".glb", ".wasm"];
@@ -53,7 +56,7 @@ self.addEventListener("fetch", function (e) {
     return res;
   }).catch(function (err) {
     if (e.request.mode === "navigate") {
-      return caches.match(e.request).then(function (hit) { return hit || caches.match("/index.html"); });
+      return caches.match(e.request).then(function (hit) { return hit || caches.match("./index.html"); });
     }
     return caches.match(e.request).then(function (hit) {
       if (hit) return hit;
